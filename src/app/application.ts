@@ -35,6 +35,7 @@ import {
 } from "../http/openapi/generator";
 import { createInMemoryCrudService } from "../service/in-memory";
 import { createCrudProcedures, createRpcGroup, buildRpcHandler } from "../rpc";
+import { createEntityViewDescriptor } from "@tesserakit/core/schema";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -215,6 +216,10 @@ export const createApplication = (options: ApplicationOptions): Application => {
 
         const { handler: rpcHandler } = buildRpcHandler(group, handlerLayer);
         hono.post(`/rpc/${name}`, (c) => rpcHandler(c.req.raw));
+
+        // ── View descriptor ───────────────────────────────────────────────
+        const descriptor = createEntityViewDescriptor(crud.Entity);
+        hono.get(`/view/${name}`, (c) => c.json(descriptor));
 
         // ── OpenAPI entity spec ───────────────────────────────────────────
         openApiEntities.push({
